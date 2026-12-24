@@ -63,15 +63,15 @@ a:focus-visible{outline:3px solid var(--dup);outline-offset:3px}
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="name" href="#home">한가람</a>
+  <a class="name" href="#home" data-profile="display_name">한가람</a>
   <nav aria-label="주요 메뉴"><a href="#work">경력</a><a href="#activity">활동</a><a href="#skill">역량</a></nav>
 </div></header>
 
 <main>
 <section class="hero" id="home"><div class="in">
   <p class="note">수업용 가상 홈페이지입니다. 인물·학교·회사·연락처와 모든 경력은 지어낸 것입니다.</p>
-  <h1>안녕하세요, 한가람입니다</h1>
-  <p>사무지원·자료관리와 콘텐츠 운영 분야에 지원하는 신입 한가람(Han Garam)입니다. 대학에서 기록정보학을 전공했습니다. 가상기록센터에서는 인턴으로 일하며 보관 문서의 목록을 만들고 대조했습니다.</p>
+  <h1>안녕하세요, <span data-profile="display_name">한가람</span>입니다</h1>
+  <p data-profile="public_summary">사무지원·자료관리와 콘텐츠 운영 분야에 지원하는 신입 한가람(Han Garam)입니다. 대학에서 기록정보학을 전공했습니다. 가상기록센터에서는 인턴으로 일하며 보관 문서의 목록을 만들고 대조했습니다.</p>
   <div class="shelves" id="shelves" role="img" aria-label="서가에 꽂힌 자료 120건 가운데 중복 6건이 빨간색으로 표시된 그림"></div>
 </div></section>
 <div class="cap"><div class="in">교내 자료실 근로학생 때 확인한 자료 120건을 그림으로 나타냈습니다. 책 한 권이 자료 한 건이고, 빨간 책 6권이 중복된 자료입니다. 책이 꽂힌 위치는 예시입니다.</div></div>
@@ -124,8 +124,8 @@ a:focus-visible{outline:3px solid var(--dup);outline-offset:3px}
 </main>
 
 <footer class="band end"><div class="in">
-  <h2>한가람</h2>
-  <p>사무지원·자료관리와 콘텐츠 운영 (신입)</p>
+  <h2 data-profile="display_name">한가람</h2>
+  <p data-profile="target_role">사무지원·자료관리와 콘텐츠 운영 (신입)</p>
 </div></footer>
 
 <script>
@@ -144,6 +144,18 @@ a:focus-visible{outline:3px solid var(--dup);outline-offset:3px}
     html += '</div>';
   }
   document.getElementById('shelves').innerHTML = html;
+}
+{
+  // 이름·지원 분야·소개를 DB 값으로 바꿉니다. 읽지 못하면 HTML에 적힌 글이 그대로 보입니다.
+  fetch('/api/profile')
+    .then(r => r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`)))
+    .then(profile => {
+      for (const el of document.querySelectorAll('[data-profile]')) {
+        const value = profile[el.dataset.profile];
+        if (value) el.textContent = value;
+      }
+    })
+    .catch(error => console.error('프로필을 읽지 못했습니다:', error));
 }
 </script>
 </body>
